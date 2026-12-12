@@ -1,40 +1,41 @@
-# مشروع Speech Recognition – تحويل الكلام إلى نص
+```markdown
+# Speech Recognition – Speech-to-Text System
 
-مشروع كامل لمادة التعرف على الكلام، مبني **من الصفر** (استخراج MFCC بـ numpy، وDTW، وGMM-HMM، ونماذج ML) على داتا سيت حقيقية، ومعاه تجارب وتقييم وتطبيق ويب وتقرير جاهز.
+A complete speech recognition project built **from scratch** (MFCC feature extraction with NumPy, DTW, GMM-HMM, and ML classifiers) on a real-world dataset, complete with experiments, evaluation benchmarks, a web demo, and a ready-to-use report template.
 
-## المحتويات
+## Repository Contents
 ```
-data/fsdd/recordings/   الداتا سيت (3000 تسجيل WAV) – Free Spoken Digit Dataset
-src/asr/                الكود الأساسي: audio, features (MFCC من الصفر), models, metrics, recognizer
-scripts/                download_data, train, run_experiments, predict, transcribe_whisper (اختياري)
-app/                    Flask web demo (تسجيل بالميكروفون أو رفع ملف → النص)
-tests/                  اختبارات pytest (7 اختبارات)
-results/                النتائج والرسومات اللي طلعت من التجارب
-docs/                   THEORY.md (شرح نظري) + REPORT_TEMPLATE.md (قالب التقرير)
-models/                 الموديل المدرَّب (svm_digits.joblib)
-examples/               ملف صوتي تجريبي لتجربة التطبيق
+data/fsdd/recordings/   Dataset (3,000 WAV recordings) – Free Spoken Digit Dataset
+src/asr/                Core library: audio, features (MFCC from scratch), models, metrics, recognizer
+scripts/                download_data, train, run_experiments, predict, transcribe_whisper (optional)
+app/                    Flask web demo (microphone recording or file upload → text transcription)
+tests/                  Pytest unit test suite (7 tests)
+results/                Experimental metrics and generated plots
+docs/                   THEORY.md (theoretical background) + REPORT_TEMPLATE.md (report template)
+models/                 Trained model artifact (svm_digits.joblib)
+examples/               Sample audio file for testing the application
 ```
 
-## التشغيل
+## Setup & Usage
 ```bash
 pip install -r requirements.txt
-python scripts/download_data.py      # لو فولدر الداتا ناقص
-python scripts/train.py              # تدريب الموديل النهائي (~30 ثانية)
+python scripts/download_data.py      # If the dataset folder is missing
+python scripts/train.py              # Train the final model (~30 seconds)
 python scripts/predict.py examples/demo_sequence.wav
-python app/server.py                 # افتح http://127.0.0.1:5000
+python app/server.py                 # Open [http://127.0.0.1:5000](http://127.0.0.1:5000)
 python -m pytest -q tests
-# إعادة كل التجارب (حوالي 5 دقايق):
+# Re-run all experiments (~5 minutes):
 python scripts/run_experiments.py loso && python scripts/run_experiments.py robust
 ```
-الميكروفون في المتصفح بيشتغل بس على `localhost` أو `https`.
+*Note: Browser microphone capture works only over `localhost` or `https`.*
 
-## الداتا سيت
-FSDD: 10 أرقام (0–9) × 6 متحدثين × 50 تكرار = **3000 تسجيل**، تردد 8 kHz (التفاصيل في `data/README.md`).
+## Dataset
+**FSDD (Free Spoken Digit Dataset):** 10 digits (0–9) × 6 speakers × 50 repetitions = **3,000 recordings**, sampled at 8 kHz (see `data/README.md` for full details).
 
-## النتائج الفعلية
-التقييم **Leave-One-Speaker-Out** (تدريب على 5 متحدثين واختبار على السادس):
+## Experimental Results
+Evaluated using **Leave-One-Speaker-Out (LOSO)** cross-validation (trained on 5 speakers, tested on the held-out 6th speaker):
 
-| Model | Accuracy % |
+| Model | Accuracy (%) |
 |---|---|
 | GMM-HMM (6 states) | **82.5 ± 7.6** |
 | SVM (RBF) | 79.4 ± 7.3 |
@@ -44,22 +45,24 @@ FSDD: 10 أرقام (0–9) × 6 متحدثين × 50 تكرار = **3000 تسج
 | MLP | 73.6 ± 7.7 |
 | DTW (40 templates/class) | 69.1 ± 5.3 |
 
-ملاحظات مهمة للتقرير:
-- لو قسمنا الداتا **عشوائيًا** (نفس المتحدثين في train و test) الـ SVM بيوصل **97.3%**؛ يعني الفرق الكبير سببه إن النموذج بيتعلّم المتحدث نفسه (data leakage). التقييم الصح هو speaker-independent.
-- الـ Δ بتزوّد الدقة شوية (78.5 ← 79.6)، والـ ΔΔ مش بتفرق.
-- **الضوضاء**: الموديل المتدرّب على صوت نضيف بينزل من 79% إلى 37% عند SNR = 0 dB، والتدريب بـ noise augmentation بيرفعه لـ 60%.
-- **جملة أرقام كاملة** (360 جملة، 3–7 أرقام، segmentation ثم تصنيف): WER = **19.0%**، ودقة الجملة كلها 36.9%. مع ضوضاء 20 dB الـ WER بيبقى 36.0%.
+### Key Findings
+- **Speaker Leakage vs. Generalization:** Using a **random split** (overlapping speakers across train and test sets) pushes SVM accuracy to **97.3%**, demonstrating that the model memorizes speaker-specific vocal traits (data leakage). Speaker-independent LOSO is the proper evaluation protocol.
+- **Dynamic Features:** Adding first-order derivatives ($\Delta$) slightly improves accuracy ($78.5\% \rightarrow 79.6\%$), while second-order derivatives ($\Delta\Delta$) yield no significant gain.
+- **Noise Robustness:** A model trained purely on clean audio drops from $79\%$ to $37\%$ accuracy at $\text{SNR} = 0\text{ dB}$, whereas training with noise augmentation recovers accuracy to $60\%$.
+- **Connected Digit Sequences:** Evaluated on 360 multi-digit sequences (3–7 digits per utterance via energy-based segmentation followed by classification), the system achieves a Word Error Rate (**WER**) of **19.0%** and a whole-sequence accuracy of **36.9%**. Under $20\text{ dB}$ noise, WER increases to **36.0%**.
 
-الجداول الكاملة في `results/results.md` والرسومات في `results/*.png`.
+Full result tables are available in `results/results.md` and plots in `results/*.png`.
 
-## حدود المشروع (اكتبها بصراحة في التقرير)
-- المفردات 10 كلمات بس، والمتحدثين 6، وفي الإنجليزي.
-- الـ segmentation بيعتمد على طاقة الصوت، فبيتأثر بالضوضاء العالية وبالوقفات القصيرة بين الأرقام.
-- ملف `examples/demo_sequence.wav` اتولّد من تسجيلات الداتا سيت، والموديل مش بيصيب كل الأرقام فيه (مثلاً بيقرأه `8 0 3` والمرجع `8 0 9`)، وده متوقع من دقة ~80%.
-- ممكن تطوّر: CNN على الـ spectrogram، أو CTC، أو داتا عربي من Common Voice، ومقارنة مع Whisper (`scripts/transcribe_whisper.py`).
+## Limitations & Future Work
+- **Vocabulary & Language:** Limited to a 10-word isolated English digit vocabulary across 6 speakers.
+- **Segmentation Sensitivity:** Energy-based voice activity detection/segmentation is sensitive to background noise and brief inter-digit pauses.
+- **Sequence Demo Behavior:** `examples/demo_sequence.wav` was synthesized from dataset clips; the model may misclassify individual digits (e.g., predicting `8 0 3` for ground truth `8 0 9`), which aligns with the expected ~80% single-digit accuracy.
+- **Future Improvements:** Implement CNNs over spectrograms, end-to-end CTC training, Arabic speech datasets (e.g., Mozilla Common Voice), and direct benchmarking against Whisper (`scripts/transcribe_whisper.py`).
 
-## ما اتجرّب وما لم يتجرّب
-اتجرّب فعليًا: الكود كله، والتجارب، والاختبارات، وواجهة الـ API (باختبار Flask). **ما اتجرّبش**: التسجيل بالميكروفون من المتصفح (`app/static/app.js`) وسكريبت Whisper، لأنهم محتاجين متصفح وميكروفون وتنزيل موديل.
+## Verification Status
+- **Tested:** Core ASR pipeline, all LOSO and noise-robustness experiments, unit tests (`pytest`), and Flask backend API endpoints.
+- **Untested:** Live browser microphone capture (`app/static/app.js`) and the optional Whisper transcription script (require an active browser audio session, physical microphone hardware, and external model weights download).
 
-## الترخيص
-الكود: استخدمه في مشروعك بحرية. الداتا سيت: CC BY-SA 4.0 (Jakobovski/free-spoken-digit-dataset).
+## License
+- **Code:** Open for free use and modification.
+- **Dataset:** Licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (`Jakobovski/free-spoken-digit-dataset`).
