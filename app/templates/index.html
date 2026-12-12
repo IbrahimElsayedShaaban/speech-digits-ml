@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech-to-Text | تحويل الكلام إلى نص</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>تحويل الكلام إلى نص</h1>
+  <p class="sub">انطق أرقام من 0 إلى 9 بالإنجليزي (zero, one, two...) مع وقفة صغيرة بين كل رقم.</p>
+  <div class="controls">
+    <button id="rec" class="primary">🎙️ ابدأ التسجيل</button>
+    <label class="file">📂 ارفع ملف WAV<input id="file" type="file" accept=".wav,audio/wav" hidden></label>
+  </div>
+  <canvas id="wave" width="800" height="140" aria-label="شكل الموجة"></canvas>
+  <div id="text" class="text" aria-live="polite">—</div>
+  <table id="segs" hidden><thead><tr><th>الرقم</th><th>من</th><th>إلى</th><th>الثقة</th></tr></thead><tbody></tbody></table>
+  <p id="msg" class="msg"></p>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
