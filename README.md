@@ -1,5 +1,5 @@
 ```markdown
-# Speech Recognition – Speech-to-Text System
+# Speech Recognition using Deep Learning (CTC)
 
 A complete speech recognition project built **from scratch** (MFCC feature extraction with NumPy, DTW, GMM-HMM, and ML classifiers) on a real-world dataset, complete with experiments, evaluation benchmarks, a web demo, and a ready-to-use report template.
 
